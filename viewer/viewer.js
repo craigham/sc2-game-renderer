@@ -454,11 +454,16 @@ function renderFrame(index) {
     drawDashedCircle(ctx, rem.unit, markerRadius(rem.unit), color, "remembered", age);
   }
 
-  // Selected unit's weapon range, drawn on top of everything else. weapon_range is
-  // 0 for unarmed units (workers, most structures) and for frame files extracted
-  // before this field existed — either way, nothing to draw, not an error.
+  // Selected own unit: a green line to the enemy its current attack order
+  // names, then its weapon range. weapon_range is 0 for unarmed units and for
+  // frame files extracted before that field existed — nothing to draw then.
   if (selectedTag != null) {
     const selected = hitTargets.find((t) => t.unit.tag === selectedTag);
+    if (selected && selected.category === "own") {
+      const targetTag = attackTargetTag(selected.unit.orders, abilityName);
+      const enemy = enemyUnitByTag(frame, targetTag);
+      if (enemy) drawAttackLine(ctx, selected.unit, enemy);
+    }
     if (selected && selected.unit.weapon_range > 0) {
       drawRangeCircle(ctx, selected.unit, selected.unit.weapon_range);
     }
@@ -528,6 +533,18 @@ function drawDashedCircle(ctx, u, r, color, category, ageSeconds) {
 }
 
 const RANGE_CIRCLE_COLOR = "rgba(255, 235, 130, 0.55)";
+const ATTACK_LINE_COLOR = "rgb(0, 200, 70)";
+
+function drawAttackLine(ctx, fromUnit, toUnit) {
+  const [x0, y0] = worldToPixel(fromUnit.x, fromUnit.y);
+  const [x1, y1] = worldToPixel(toUnit.x, toUnit.y);
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.strokeStyle = ATTACK_LINE_COLOR;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
 
 // Not a hit target — purely informational, doesn't need to be clickable, and
 // letting clicks fall through to whatever's underneath (including re-clicking the
@@ -628,11 +645,13 @@ document.getElementById("mapCanvas").addEventListener("click", (e) => {
 
   if (best) {
     selectedTag = best.unit.tag;
-    showUnitDetail(best);
   } else {
     selectedTag = null;
     document.getElementById("unitDetail").innerHTML = "<em>Click a unit to inspect it</em>";
   }
+  // Redraw so the attack line (and weapon range) match the new selection
+  // immediately, not on the next scrub.
+  if (frames.length > 0) renderFrame(currentIndex);
 });
 
 function updateSelectedUnitPanel() {
