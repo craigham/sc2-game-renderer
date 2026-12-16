@@ -6,6 +6,11 @@
 #
 # Build (from repo root):
 #   docker build --platform=linux/amd64 -t sc2-extract:4.10 docker/
+#
+# Pushes to master also publish ghcr.io/craigham/sc2-extract:4.10 and
+# ghcr.io/craigham/sc2-extract:<git sha> (.github/workflows/publish-extract-image.yml).
+# The browser viewer is not copied into this image. The test lab serves the
+# viewer/ directory from its checkout of this repo.
 FROM --platform=linux/amd64 stephanzlatarev/starcraft:latest
 
 RUN apt-get update \
