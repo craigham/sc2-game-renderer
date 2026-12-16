@@ -61,6 +61,13 @@ snapshotted forever once first seen either — one was observed going fully abse
 several minutes, then reappearing later. Not chased further here; worth keeping in
 mind if `enemy_snapshot` ever seems to have fewer entries than expected.)
 
+**Attack line:** clicking one of your own units draws a green line to the enemy
+its current order is attacking, when that order is an attack command aimed at a
+unit (not a ground point) and that enemy is on the map this frame — visible,
+snapshotted through fog, or remembered. A move, a right-click (`SMART`), or an
+attack queued behind another order does not draw the line. If the target is not
+on the map, there is no line.
+
 **Weapon range circle:** clicking a unit with a weapon draws a dashed circle at its
 real range (from SC2's own game data, `UnitTypeData.weapons` — max across all of a
 unit's weapons if it has more than one, e.g. a Thor's separate ground/air ranges).
@@ -107,7 +114,8 @@ would falsely claim knowledge we don't have.
 | --- | --- |
 | `index.html` | page skeleton |
 | `viewer.css` | dark theme, matches the Python renderer's palette |
-| `viewer.js` | everything: gzip decompression, terrain decode, world↔pixel transform, unit/HUD rendering, click hit-testing |
+| `viewer.js` | everything: gzip decompression, terrain decode, world↔pixel transform, unit/HUD rendering, click hit-testing, the green attack line |
+| `attack_line.js` | which enemy the selected unit's current attack order names |
 | `data/ability_names.js`, `data/unit_type_names.js` | static id→name tables, generated once by `scripts/generate_id_names.py` from burnysc2's enums — shipped as `<script src>`-loaded `.js` (not `.json` + `fetch()`, which most browsers refuse for local `file://` pages) |
 
 Regenerate the name tables only if burnysc2 is upgraded to a version with new/renamed
