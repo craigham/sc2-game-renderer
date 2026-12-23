@@ -131,6 +131,31 @@ body {
   background: #34343f;
 }
 
+#fogToggleBtn {
+  font-weight: 600;
+  min-width: 240px;
+}
+
+#fogToggleBtn[aria-pressed="true"] {
+  background: #1e3a2f;
+  border-color: #3d7a5a;
+}
+
+#fogToggleBtn[aria-pressed="false"] {
+  background: #3a2a14;
+  border-color: #c48a2a;
+}
+
+#fogToggleBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#fogModeLabel {
+  color: #c8c8d0;
+  white-space: nowrap;
+}
+
 #scrubBar {
   flex: 1 1 auto;
 }

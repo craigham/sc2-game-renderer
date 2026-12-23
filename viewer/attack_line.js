@@ -22,7 +22,7 @@ function attackTargetTag(orders, abilityNameFn) {
 function enemyUnitByTag(frame, tag) {
   if (!frame || tag == null) return null;
   const key = String(tag);
-  const lists = [frame.enemy_visible || [], frame.enemy_snapshot || []];
+  const lists = [frame.enemy_visible || [], frame.enemy_snapshot || [], frame.enemy_actual || []];
   for (const list of lists) {
     for (const unit of list) {
       if (String(unit.tag) === key) return unit;

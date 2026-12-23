@@ -124,6 +124,8 @@ def frame_from_observation(
                 enemy_visible.append(_unit(u, structure_type_ids, weapon_ranges))
             elif u.display_type == raw_pb2.Snapshot:
                 enemy_snapshot.append(_unit(u, structure_type_ids, weapon_ranges))
+            # Hidden enemies are omitted on purpose: a fog-on observation never
+            # includes them, and the fog-limited Frame is the bot's view.
 
     pc = obs.player_common
     sd = obs.score.score_details
@@ -148,3 +150,26 @@ def frame_from_observation(
         army_value_minerals=round(sd.used_minerals.army),
         army_value_vespene=round(sd.used_vespene.army),
     )
+
+
+def enemy_actual_from_observation(
+    response_observation: sc2api_pb2.ResponseObservation,
+    structure_type_ids: frozenset[int] = frozenset(),
+    weapon_ranges: dict[int, float] = {},  # noqa: B006 — never mutated, read-only lookup
+) -> tuple[UnitSnapshot, ...]:
+    """Every enemy unit in a fog-disabled observation, including Hidden ones.
+
+    `frame_from_observation` stays fog-limited. This helper is the ground-truth
+    companion: start the same replay with `disable_fog=True` and SC2 reports
+    Hidden enemies with real positions and health (confirmed on the fixture
+    replay). Placeholder units are skipped — they are not yet on the map.
+    """
+    obs = response_observation.observation
+    actual: list[UnitSnapshot] = []
+    for u in obs.raw_data.units:
+        if u.alliance != raw_pb2.Enemy:
+            continue
+        if u.display_type == raw_pb2.Placeholder:
+            continue
+        actual.append(_unit(u, structure_type_ids, weapon_ranges))
+    return tuple(actual)

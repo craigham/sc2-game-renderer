@@ -25,8 +25,10 @@ truth.
    effects, portraits, or sound. Schematic shapes only.
 2. **No GPU, no Windows, no retail-client video capture.** The s2client `render`
    interface and GPU-passthrough approach are rejected for v1.
-3. **No ground-truth / omniscient view in v1.** Fog-limited only. (A `--disable-fog`
-   comparison mode is a plausible v2, deliberately deferred.)
+3. **Default view is fog-limited.** Extract still records the bot's fog-on
+   observation as the primary frame. A second fog-off pass stores true enemy
+   positions in `enemy_actual`, and the browser viewer can toggle between the
+   bot view and those actual positions.
 4. **No live/real-time viewing.** Batch: replay in, MP4 out.
 5. **No interactivity.** No scrubbing, seeking, clicking units. It's a video file.
 6. **No Proxmox / remote execution in v1.** Local Mac only.
@@ -61,8 +63,10 @@ tbone logs ───────────────────────
 
 ### Stage 1: `extract`
 
-Steps the replay via python-sc2 with `start_replay(observed_id=<bot player id>)`,
-fog **enabled**, pulling a full observation every `--sample-loops` game loops.
+Steps the replay via python-sc2 with `start_replay(observed_id=<bot player id>)`
+twice: first with fog **enabled** (the bot's view), then with `disable_fog=True`
+(true enemy positions, including units the bot cannot see). Each pass pulls a
+full observation every `--sample-loops` game loops.
 
 Internally split so the SC2 dependency is a thin shell:
 
