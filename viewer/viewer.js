@@ -28,6 +28,8 @@ const COLORS = {
   ownStructure: "rgb(40,90,150)", // darker/more muted — same hue, distinct shade
   enemy: "rgb(230,70,70)",
   enemyStructure: "rgb(150,40,40)",
+  enemyHiddenActual: "rgb(240,170,50)",
+  enemyHiddenActualStructure: "rgb(170,110,30)",
 };
 
 const MIN_MARKER_RADIUS_PX = 2; // floor so a small-footprint unit stays visible
@@ -46,6 +48,7 @@ let liveExtractionUrl = null; // set while ?frames=<url> is still mid-extraction
 let livePollTimer = null;
 const LIVE_POLL_INTERVAL_MS = 2000;
 let zoomLevel = MIN_ZOOM;
+let fogEnabled = true; // default: the bot's fog-limited view
 
 let logLines = []; // parsed stderr.log entries, file order == game-loop order
 let highlightedLogRow = null;
@@ -174,6 +177,7 @@ function extendFrames(text, stillExtracting) {
 
   const suffix = stillExtracting ? " (extracting…)" : "";
   setStatus(`${header.map_name}, ${frames.length} frames, bot_player_id=${header.bot_player_id}${suffix}`);
+  updateFogToggle();
 
   if (grew && wasAtLiveEdge) {
     renderFrame(frames.length - 1); // follow the live edge if that's where we were
@@ -252,6 +256,8 @@ function parseFrameFile(text, filename) {
   scrub.max = frames.length - 1;
   scrub.value = 0;
 
+  fogEnabled = true;
+  updateFogToggle();
   renderFrame(0);
 }
 
@@ -440,18 +446,22 @@ function renderFrame(index) {
   for (const u of frame.own_units) {
     drawFilledCircle(ctx, u, markerRadius(u), u.is_structure ? COLORS.ownStructure : COLORS.own, "own");
   }
-  for (const u of frame.enemy_visible) {
-    drawFilledCircle(ctx, u, markerRadius(u), u.is_structure ? COLORS.enemyStructure : COLORS.enemy, "enemy_visible");
-  }
-  for (const u of frame.enemy_snapshot) {
-    // Always a structure in practice (SC2 only snapshots buildings through fog,
-    // never mobile units) — but read is_structure anyway rather than assume.
-    drawHollowCircle(ctx, u, markerRadius(u), u.is_structure ? COLORS.enemyStructure : COLORS.enemy, "enemy_snapshot");
-  }
-  for (const rem of frame.remembered_enemies) {
-    const age = (frame.game_loop - rem.last_seen_loop) / LOOPS_PER_SECOND;
-    const color = rem.unit.is_structure ? COLORS.enemyStructure : COLORS.enemy;
-    drawDashedCircle(ctx, rem.unit, markerRadius(rem.unit), color, "remembered", age);
+  for (const marker of enemyMarkersForFogMode(frame, fogEnabled)) {
+    const u = marker.unit;
+    if (marker.category === "enemy_visible" || marker.category === "enemy_actual") {
+      drawFilledCircle(ctx, u, markerRadius(u), u.is_structure ? COLORS.enemyStructure : COLORS.enemy, marker.category);
+    } else if (marker.category === "enemy_actual_hidden") {
+      const color = u.is_structure ? COLORS.enemyHiddenActualStructure : COLORS.enemyHiddenActual;
+      drawFilledCircle(ctx, u, markerRadius(u), color, marker.category);
+    } else if (marker.category === "enemy_snapshot") {
+      // Always a structure in practice (SC2 only snapshots buildings through fog,
+      // never mobile units) — but read is_structure anyway rather than assume.
+      drawHollowCircle(ctx, u, markerRadius(u), u.is_structure ? COLORS.enemyStructure : COLORS.enemy, "enemy_snapshot");
+    } else if (marker.category === "remembered") {
+      const age = (frame.game_loop - marker.last_seen_loop) / LOOPS_PER_SECOND;
+      const color = u.is_structure ? COLORS.enemyStructure : COLORS.enemy;
+      drawDashedCircle(ctx, u, markerRadius(u), color, "remembered", age);
+    }
   }
 
   // Selected own unit: a green line to the enemy its current attack order
@@ -668,6 +678,8 @@ function updateSelectedUnitPanel() {
 const CATEGORY_LABELS = {
   own: "Own unit",
   enemy_visible: "Enemy (visible)",
+  enemy_actual: "Enemy (actual position, visible to bot)",
+  enemy_actual_hidden: "Enemy (actual position, hidden from bot)",
 };
 
 // SC2's snapshot mechanism shows us a structure's last-known appearance through fog,
@@ -719,7 +731,7 @@ function showUnitDetail(target) {
         // though SC2 itself registered it.
         : `${label} &mdash; no directly-observed sighting in sampled data`;
   } else {
-    categoryLabel = CATEGORY_LABELS[target.category];
+    categoryLabel = CATEGORY_LABELS[target.category] || target.category;
   }
 
   // SC2 never reports an order for a unit you don't own (see frame.py) — showing
@@ -743,6 +755,34 @@ function showUnitDetail(target) {
     ${ordersSection}
   `;
 }
+
+function updateFogToggle() {
+  const btn = document.getElementById("fogToggleBtn");
+  const label = document.getElementById("fogModeLabel");
+  const hasActual = framesHaveActualPositions(frames);
+  btn.disabled = frames.length > 0 && !hasActual;
+  if (!hasActual) fogEnabled = true;
+  btn.setAttribute("aria-pressed", fogEnabled ? "true" : "false");
+  if (btn.disabled) {
+    btn.textContent = "Fog of war ON: bot view";
+    label.textContent = "Actual positions need a re-extract of this replay";
+    return;
+  }
+  if (fogEnabled) {
+    btn.textContent = "Fog of war ON: bot view";
+    label.textContent = "Showing what the bot could see";
+  } else {
+    btn.textContent = "Fog of war OFF: actual positions";
+    label.textContent = "Showing where units actually are";
+  }
+}
+
+document.getElementById("fogToggleBtn").addEventListener("click", () => {
+  if (!framesHaveActualPositions(frames)) return;
+  fogEnabled = !fogEnabled;
+  updateFogToggle();
+  if (frames.length > 0) renderFrame(currentIndex);
+});
 
 // ---------- playback ----------
 document.getElementById("playBtn").addEventListener("click", () => {

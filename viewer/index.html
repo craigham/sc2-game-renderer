@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SC2 Replay Viewer</title>
-<link rel="stylesheet" href="viewer.css?v=7">
+<link rel="stylesheet" href="viewer.css?v=8">
 </head>
 <body>
 
@@ -38,6 +38,8 @@
   <button id="stepBackBtn">&#9664;</button>
   <button id="playBtn">Play</button>
   <button id="stepFwdBtn">&#9654;</button>
+  <button id="fogToggleBtn" type="button" aria-pressed="true">Fog of war ON: bot view</button>
+  <span id="fogModeLabel">Showing what the bot could see</span>
   <input type="range" id="scrubBar" min="0" value="0" step="1">
   <span id="frameLabel"></span>
 </div>
@@ -63,7 +65,8 @@
 <script src="data/unit_type_names.js"></script>
 <script src="unit_census.js?v=1"></script>
 <script src="army_objective.js?v=2"></script>
-<script src="attack_line.js?v=1"></script>
-<script src="viewer.js?v=11"></script>
+<script src="attack_line.js?v=2"></script>
+<script src="fog_view.js?v=1"></script>
+<script src="viewer.js?v=12"></script>
 </body>
 </html>

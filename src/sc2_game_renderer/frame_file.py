@@ -135,6 +135,9 @@ class ExtractedFrame:
 
     frame: Frame
     remembered_enemies: tuple[RememberedEnemy, ...]
+    # True enemy positions from a fog-disabled observation of the same game loop.
+    # None means this frame file was extracted before that capture existed.
+    enemy_actual: tuple[UnitSnapshot, ...] | None = None
 
 
 def _order_from_dict(d: dict) -> UnitOrder:
@@ -169,6 +172,7 @@ def _extracted_frame_from_dict(d: dict) -> ExtractedFrame:
     d = dict(d)
     d.pop("kind", None)
     remembered_raw = d.pop("remembered_enemies")
+    enemy_actual_raw = d.pop("enemy_actual", None)
     d["own_units"] = tuple(_unit_from_dict(u) for u in d["own_units"])
     d["enemy_visible"] = tuple(_unit_from_dict(u) for u in d["enemy_visible"])
     d["enemy_snapshot"] = tuple(_unit_from_dict(u) for u in d["enemy_snapshot"])
@@ -177,7 +181,10 @@ def _extracted_frame_from_dict(d: dict) -> ExtractedFrame:
         RememberedEnemy(unit=_unit_from_dict(r["unit"]), last_seen_loop=r["last_seen_loop"])
         for r in remembered_raw
     )
-    return ExtractedFrame(frame=frame, remembered_enemies=remembered)
+    enemy_actual = (
+        None if enemy_actual_raw is None else tuple(_unit_from_dict(u) for u in enemy_actual_raw)
+    )
+    return ExtractedFrame(frame=frame, remembered_enemies=remembered, enemy_actual=enemy_actual)
 
 
 def _header_record(header: GameHeader) -> dict:
@@ -185,7 +192,7 @@ def _header_record(header: GameHeader) -> dict:
 
 
 def _frame_record(ef: ExtractedFrame) -> dict:
-    return {
+    record = {
         "kind": "frame",
         **dataclasses.asdict(ef.frame),
         "remembered_enemies": [
@@ -193,6 +200,9 @@ def _frame_record(ef: ExtractedFrame) -> dict:
             for r in ef.remembered_enemies
         ],
     }
+    if ef.enemy_actual is not None:
+        record["enemy_actual"] = [dataclasses.asdict(u) for u in ef.enemy_actual]
+    return record
 
 
 def write_frame_file(path: Path, header: GameHeader, frames: Iterable[ExtractedFrame]) -> int:

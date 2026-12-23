@@ -134,6 +134,46 @@ def test_round_trip_preserves_remembered_enemies(tmp_path):
         assert restored.remembered_enemies == ef.remembered_enemies
 
 
+def test_round_trip_preserves_enemy_actual(tmp_path):
+    header = GameHeader.from_game_info(
+        _load_game_info(), bot_player_id=2, sample_loops=4, memory_ttl_seconds=60.0
+    )
+    original = list(_extracted_frames())
+    first = original[0]
+    actual_unit = first.frame.own_units[0]
+    with_actual = [
+        ExtractedFrame(
+            frame=ef.frame,
+            remembered_enemies=ef.remembered_enemies,
+            enemy_actual=(actual_unit,) if ef.frame.game_loop == first.frame.game_loop else (),
+        )
+        for ef in original
+    ]
+    out = tmp_path / "test.frames.jsonl.gz"
+    write_frame_file(out, header, with_actual)
+
+    with FrameFileReader(out) as reader:
+        restored = list(reader)
+
+    assert restored[0].enemy_actual == (actual_unit,)
+    assert restored[1].enemy_actual == ()
+
+
+def test_reader_defaults_missing_enemy_actual_to_none(tmp_path):
+    """Frame files extracted before fog-off capture have no enemy_actual field."""
+    header = GameHeader.from_game_info(
+        _load_game_info(), bot_player_id=2, sample_loops=4, memory_ttl_seconds=60.0
+    )
+    original = list(_extracted_frames())
+    out = tmp_path / "legacy.frames.jsonl.gz"
+    write_frame_file(out, header, original)
+
+    with FrameFileReader(out) as reader:
+        restored = next(iter(reader))
+
+    assert restored.enemy_actual is None
+
+
 def test_reader_is_a_streaming_iterator_not_a_list(tmp_path):
     header = GameHeader.from_game_info(
         _load_game_info(), bot_player_id=2, sample_loops=4, memory_ttl_seconds=60.0

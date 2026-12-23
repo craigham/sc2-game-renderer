@@ -11,7 +11,13 @@ No server, no build step, no npm.
 2. Click "Choose File" and pick a `.frames.jsonl.gz` from `out/`.
 3. Scrub, play/pause, step frame-by-frame. Click any unit marker to inspect it —
    health, shields, energy, and (own units only) current order(s).
-4. Optionally also pick the match's `stderr.log` in the second file input to populate
+4. Use **Fog of war ON: bot view** (the default) to see what the bot could see.
+   Switch to **Fog of war OFF: actual positions** to draw every enemy unit at the
+   position recorded from a fog-disabled replay observation. Units the bot could
+   not see are amber. Frame files extracted before this capture have no
+   `enemy_actual` data; the toggle stays on the bot view until the replay is
+   extracted again.
+5. Optionally also pick the match's `stderr.log` in the second file input to populate
    the log panel at the bottom of the page. Drag the handle above it to resize. The
    panel scrolls to and highlights the log line nearest the current frame's game
    loop — but only when playback is paused, stepped, or scrubbed, never while
@@ -116,6 +122,7 @@ would falsely claim knowledge we don't have.
 | `viewer.css` | dark theme, matches the Python renderer's palette |
 | `viewer.js` | everything: gzip decompression, terrain decode, world↔pixel transform, unit/HUD rendering, click hit-testing, the green attack line |
 | `attack_line.js` | which enemy the selected unit's current attack order names |
+| `fog_view.js` | which enemy markers to draw for fog-on (bot view) vs fog-off (actual positions) |
 | `data/ability_names.js`, `data/unit_type_names.js` | static id→name tables, generated once by `scripts/generate_id_names.py` from burnysc2's enums — shipped as `<script src>`-loaded `.js` (not `.json` + `fetch()`, which most browsers refuse for local `file://` pages) |
 
 Regenerate the name tables only if burnysc2 is upgraded to a version with new/renamed

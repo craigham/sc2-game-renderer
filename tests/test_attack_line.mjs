@@ -63,5 +63,14 @@ assert.equal(enemyUnitByTag(frame, 70).x, 8);
 assert.equal(enemyUnitByTag(frame, 404), null);
 assert.equal(enemyUnitByTag(frame, null), null);
 
+const hiddenActual = { tag: 88, x: 15, y: 16 };
+const actualFrame = {
+  enemy_visible: [],
+  enemy_snapshot: [],
+  remembered_enemies: [],
+  enemy_actual: [hiddenActual],
+};
+assert.equal(enemyUnitByTag(actualFrame, 88), hiddenActual);
+
 const stringTagFrame = { enemy_visible: [{ tag: "99", x: 2, y: 3 }], enemy_snapshot: [], remembered_enemies: [] };
 assert.equal(enemyUnitByTag(stringTagFrame, 99).x, 2);

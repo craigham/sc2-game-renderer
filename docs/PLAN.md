@@ -422,6 +422,6 @@ Pillow draw. Fixes only if a 15-min game is unacceptably slow end to end.
   see `docs/SPEC.md` § "Getting the structured streams onto the ladder". Not v1 work,
   but it caps how good the overlay can get for ladder games.
 - Output defaults in the spec (resolution, fps, sample interval) are proposals.
-- v2 candidates, deliberately out of v1: ground-truth comparison mode
-  (`--disable-fog` side-by-side), the structured JSONL streams if they become
-  available, running extraction on Proxmox.
+- Ground-truth comparison is in the browser viewer: extract records `enemy_actual`
+  from a fog-off pass, and the fog-of-war toggle switches between the bot view and
+  those true positions. The structured JSONL streams and Proxmox remain open.
