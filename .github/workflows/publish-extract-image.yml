@@ -45,11 +45,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Make the package public
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh api --method PATCH \
-            -H "Accept: application/vnd.github+json" \
-            /user/packages/container/sc2-extract \
-            -f visibility=public
+      # The Actions token can push the image but gets 404 from
+      # /user/packages/.../visibility. The package is already public:
+      # https://github.com/users/craigham/packages/container/package/sc2-extract
+      # A later push keeps that visibility.
