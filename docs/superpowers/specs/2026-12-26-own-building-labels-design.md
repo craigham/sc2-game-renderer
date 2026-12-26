@@ -17,8 +17,7 @@ without clicking the sphere.
   `viewer/building_labels.js` for the pure lookup
 - Own units only, and only when `is_structure === true`
 - Light label centered inside the existing dark-blue structure circle
-- Cache-buster bump on `viewer.js?v=` (and the new module if it is a separate
-  script)
+- Cache-buster bump on `viewer.js?v=` and `building_labels.js?v=`
 
 **Out of scope**
 
