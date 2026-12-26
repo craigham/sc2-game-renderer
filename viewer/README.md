@@ -50,6 +50,11 @@ game data (the `Structure` attribute, fetched once per extraction), not inferred
 radius or health alone — a Thor or Ultralisk has a large radius too, but isn't a
 structure.
 
+**Own building letters:** each of our structures also carries a short label inside
+the circle (`CC`, `SD`, `Bx`, `F`, `S`, and so on) so the base can be read without
+clicking. Enemy buildings and mobile units stay unlabeled. The letter comes from
+`unit_type`, so already-extracted frame files pick it up without a re-extract.
+
 **Enemy structures stay on screen through fog** as the hollow "snapshot" marker
 (SC2's own memory, not this tool's) for as long as SC2 itself remembers them.
 Clicking one adds "last seen Xs ago" when it can be determined — computed here in
@@ -123,6 +128,7 @@ would falsely claim knowledge we don't have.
 | `viewer.js` | everything: gzip decompression, terrain decode, world↔pixel transform, unit/HUD rendering, click hit-testing, the green attack line |
 | `attack_line.js` | which enemy the selected unit's current attack order names |
 | `fog_view.js` | which enemy markers to draw for fog-on (bot view) vs fog-off (actual positions) |
+| `building_labels.js` | letter mark for each of our building types |
 | `data/ability_names.js`, `data/unit_type_names.js` | static id→name tables, generated once by `scripts/generate_id_names.py` from burnysc2's enums — shipped as `<script src>`-loaded `.js` (not `.json` + `fetch()`, which most browsers refuse for local `file://` pages) |
 
 Regenerate the name tables only if burnysc2 is upgraded to a version with new/renamed

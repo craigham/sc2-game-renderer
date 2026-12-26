@@ -444,7 +444,9 @@ function renderFrame(index) {
   hitTargets = [];
 
   for (const u of frame.own_units) {
-    drawFilledCircle(ctx, u, markerRadius(u), u.is_structure ? COLORS.ownStructure : COLORS.own, "own");
+    const r = markerRadius(u);
+    drawFilledCircle(ctx, u, r, u.is_structure ? COLORS.ownStructure : COLORS.own, "own");
+    drawOwnBuildingLabel(ctx, u, r);
   }
   for (const marker of enemyMarkersForFogMode(frame, fogEnabled)) {
     const u = marker.unit;
@@ -515,6 +517,24 @@ function drawFilledCircle(ctx, u, r, color, category) {
   ctx.fillStyle = color;
   ctx.fill();
   hitTargets.push({ px, py, r: Math.max(r + 2, HIT_RADIUS_MIN), category, unit: u });
+}
+
+const OWN_BUILDING_LABEL_COLOR = "rgb(230, 238, 250)";
+const OWN_BUILDING_LABEL_MIN_PX = 8;
+
+function drawOwnBuildingLabel(ctx, u, r) {
+  if (u.is_structure !== true) return;
+  const label = ownBuildingLabel(u.unit_type);
+  if (!label) return;
+  const [px, py] = worldToPixel(u.x, u.y);
+  const fontPx = Math.max(OWN_BUILDING_LABEL_MIN_PX, Math.round(r * 0.95));
+  ctx.fillStyle = OWN_BUILDING_LABEL_COLOR;
+  ctx.font = `${fontPx}px monospace`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, px, py + 0.5);
+  ctx.textAlign = "start";
+  ctx.textBaseline = "alphabetic";
 }
 
 function drawHollowCircle(ctx, u, r, color, category) {
